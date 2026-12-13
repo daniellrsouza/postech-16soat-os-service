@@ -32,8 +32,8 @@
 		<lombok.version>1.18.38</lombok.version>
 		<!-- Mesma versão do agente baixado no Dockerfile. -->
 		<newrelic.version>9.5.0</newrelic.version>
-		<sonar.organization>gabrielfsg</sonar.organization>
-		<sonar.projectKey>Grupo15_postech-16SOAT</sonar.projectKey>
+		<sonar.organization>daniellrsouza</sonar.organization>
+		<sonar.projectKey>daniellrsouza_postech-16soat-os-service</sonar.projectKey>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 		<sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 	</properties>

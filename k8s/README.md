@@ -52,7 +52,7 @@ Não é versionado: o pipeline o cria em cada deploy.
 
 | Chave | Origem |
 |---|---|
-| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | SSM (`/tech-challenge/shared/db-host`, `/tech-challenge/<env>/os/db-*`) |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | SSM (`/tech-challenge/shared/db-host`, `/tech-challenge/<env>/db-name`, `db-app-user`, `db-app-password`, os mesmos da Fase 3) |
 | `JWT_SECRET` | SSM (`/tech-challenge/<env>/jwt-secret`), o mesmo usado pela Lambda e pelos outros serviços |
 | `NEW_RELIC_LICENSE_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD` | GitHub Secrets |
 
