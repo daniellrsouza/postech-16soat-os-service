@@ -1,0 +1,20 @@
+# Escala só por CPU (ADR-007): a JVM ocupa a memória reservada mesmo sem carga
+# (~80% em repouso) e não a devolve, então memória não é sinal de demanda.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tech-challenge-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tech-challenge-app
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
