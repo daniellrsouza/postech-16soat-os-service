@@ -1,8 +1,13 @@
+# Ambiente local da Fase 4: os 3 microsserviços + PostgreSQL + LocalStack (SQS, SNS, DynamoDB).
+# Clone os repositórios lado a lado:
+#   postech-16soat-os-service/  (este)
+#   postech-16soat-billing-service/
+#   postech-16soat-execution-service/
+# e rode: docker compose up --build
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: tech-challenge-db
-    env_file: .env
+    container_name: oficina-db
     environment:
       POSTGRES_DB: ${DB_NAME:-tech_challenge}
       POSTGRES_USER: ${DB_USER:-postgres}
@@ -11,79 +16,114 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - tech-network
+      - ./infra/postgres/init-billing.sql:/docker-entrypoint-initdb.d/10-billing.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  localstack:
+    image: localstack/localstack:4.0
+    container_name: oficina-localstack
+    environment:
+      SERVICES: sqs,sns,dynamodb
+      AWS_DEFAULT_REGION: us-east-1
+    ports:
+      - "4566:4566"
+    volumes:
+      - ./infra/localstack/init-saga.sh:/etc/localstack/init/ready.d/init-saga.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "awslocal sqs get-queue-url --queue-name os-saga-events >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   wiremock:
     image: wiremock/wiremock:3.9.1
-    container_name: tech-challenge-wiremock
+    container_name: oficina-wiremock
     ports:
       - "8081:8080"
     volumes:
       - ./src/test/resources/wiremock/mappings:/home/wiremock/mappings
       - ./src/test/resources/wiremock/files:/home/wiremock/__files
-    networks:
-      - tech-network
     command: --global-response-templating --disable-banner
-    environment:
-      WIREMOCK_DISABLE_BANNER: "true"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/__admin/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   mailhog:
     image: mailhog/mailhog:latest
-    container_name: tech-challenge-mailhog
+    container_name: oficina-mailhog
     ports:
-      - "1025:1025"    # SMTP
-      - "8025:8025"    # Web UI
-    environment:
-      MH_SMTP_BIND_ADDR: "0.0.0.0:1025"
-      MH_UI_WEB_PATH: ""
-      MH_API_BIND_ADDR: "0.0.0.0:8025"
-    networks:
-      - tech-network
+      - "1025:1025"
+      - "8025:8025"
 
-  app:
+  os-service:
     build: .
-    container_name: tech-challenge-app
-    env_file: .env
+    container_name: os-service
     ports:
       - "8080:8080"
-      - "5005:5005"   # porta de debug
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-tech_challenge}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-uma-chave-local-de-desenvolvimento-com-32-caracteres}
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "false"
-      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
-    networks:
-      - tech-network
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
     depends_on:
       postgres:
         condition: service_healthy
-      wiremock:
+      localstack:
         condition: service_healthy
       mailhog:
         condition: service_started
 
-networks:
-  tech-network:
-    driver: bridge
+  billing-service:
+    build: ../postech-16soat-billing-service
+    container_name: billing-service
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/billing
+      SPRING_DATASOURCE_USERNAME: billing
+      SPRING_DATASOURCE_PASSWORD: billing
+      JWT_SECRET: ${JWT_SECRET:-uma-chave-local-de-desenvolvimento-com-32-caracteres}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      # simulado: sem credenciais. Para o sandbox real, MERCADOPAGO_MODO=mercadopago e o
+      # MERCADOPAGO_ACCESS_TOKEN de teste no .env (nunca no repositório).
+      MERCADOPAGO_MODO: ${MERCADOPAGO_MODO:-simulado}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_NOTIFICATION_URL: ${MERCADOPAGO_NOTIFICATION_URL:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+
+  execution-service:
+    build: ../postech-16soat-execution-service
+    container_name: execution-service
+    ports:
+      - "8083:8080"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-uma-chave-local-de-desenvolvimento-com-32-caracteres}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      DYNAMODB_CRIAR_TABELAS: "true"
+    depends_on:
+      localstack:
+        condition: service_healthy
 
 volumes:
   postgres_data:
