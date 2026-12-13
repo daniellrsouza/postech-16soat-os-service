@@ -1,5 +1,5 @@
-# Produção: namespace prod (criado pelo infra-k8s), HPA de 2 a 6 réplicas
-# (ADR-007), NodePort 30080 (padrão da base).
+# Produção: namespace prod (criado pelo infra-k8s), HPA de 2 a 4 réplicas,
+# NodePort 30080 (padrão da base).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -15,9 +15,12 @@ labels:
     includeSelectors: false
 
 configMapGenerator:
-  - name: tech-challenge-config
+  - name: os-service-config
     behavior: merge
     literals:
       - APP_ENVIRONMENT=prod
-      - NEW_RELIC_APP_NAME=tech-challenge-backend (prod)
-      - NEW_RELIC_LABELS=environment:prod
+      - NEW_RELIC_APP_NAME=os-service (prod)
+      - NEW_RELIC_LABELS=environment:prod;service:os-service
+      - SAGA_FILA_EXECUTION_COMMANDS=prod-execution-commands
+      - SAGA_FILA_BILLING_COMMANDS=prod-billing-commands
+      - SAGA_FILA_OS_EVENTS=prod-os-saga-events

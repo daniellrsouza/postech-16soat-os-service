@@ -3,6 +3,7 @@ kind: Kustomization
 
 labels:
   - pairs:
+      app.kubernetes.io/name: os-service
       app.kubernetes.io/part-of: tech-challenge
       app.kubernetes.io/managed-by: kustomize
     includeSelectors: false

@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tech-challenge-app
+  name: os-service
 spec:
   replicas: 2
   strategy:
@@ -11,16 +11,16 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: tech-challenge-app
+      app: os-service
   template:
     metadata:
       labels:
-        app: tech-challenge-app
+        app: os-service
     spec:
       containers:
         - name: app
-          # Trocada pelo pipeline: <ECR>/tech-challenge-backend:<sha do commit>.
-          image: tech-challenge-backend
+          # Trocada pelo pipeline: <ECR>/os-service:<sha do commit>.
+          image: os-service
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -28,11 +28,10 @@ spec:
           envFrom:
             # Configuração não sensível do ambiente (overlay).
             - configMapRef:
-                name: tech-challenge-config
-            # Criado pelo pipeline a partir do SSM: datasource do RDS, JWT_SECRET
-            # do ambiente e credenciais de integrações.
+                name: os-service-config
+            # Criado pelo pipeline a partir do SSM e dos GitHub Secrets.
             - secretRef:
-                name: tech-challenge-secrets
+                name: os-service-secrets
           # Flyway e conexão com o RDS no primeiro boot podem passar de 1 minuto.
           startupProbe:
             httpGet:
@@ -53,7 +52,7 @@ spec:
             failureThreshold: 3
           resources:
             requests:
-              cpu: 250m
+              cpu: 200m
               memory: 512Mi
             limits:
               cpu: 1000m

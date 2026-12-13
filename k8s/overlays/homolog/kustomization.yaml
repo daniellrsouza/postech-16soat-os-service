@@ -1,5 +1,5 @@
 # Homologação: namespace homolog (criado pelo infra-k8s), 1 réplica (orçamento
-# do lab, D31), NodePort 30081.
+# do lab), NodePort 30081.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -14,13 +14,13 @@ labels:
     includeSelectors: false
 
 replicas:
-  - name: tech-challenge-app
+  - name: os-service
     count: 1
 
 patches:
   - target:
       kind: Service
-      name: tech-challenge-app
+      name: os-service
     patch: |-
       - op: replace
         path: /spec/ports/0/nodePort
@@ -28,16 +28,19 @@ patches:
   # Com 1 réplica, o PDB não pode exigir 1 disponível (bloquearia drenar o nó).
   - target:
       kind: PodDisruptionBudget
-      name: tech-challenge-app
+      name: os-service
     patch: |-
       - op: replace
         path: /spec/minAvailable
         value: 0
 
 configMapGenerator:
-  - name: tech-challenge-config
+  - name: os-service-config
     behavior: merge
     literals:
       - APP_ENVIRONMENT=homolog
-      - NEW_RELIC_APP_NAME=tech-challenge-backend (homolog)
-      - NEW_RELIC_LABELS=environment:homolog
+      - NEW_RELIC_APP_NAME=os-service (homolog)
+      - NEW_RELIC_LABELS=environment:homolog;service:os-service
+      - SAGA_FILA_EXECUTION_COMMANDS=homolog-execution-commands
+      - SAGA_FILA_BILLING_COMMANDS=homolog-billing-commands
+      - SAGA_FILA_OS_EVENTS=homolog-os-saga-events

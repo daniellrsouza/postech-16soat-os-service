@@ -1,14 +1,14 @@
-# NodePort fixo por ambiente (ADR-005): o NLB interno do infra-k8s tem um
-# listener por ambiente apontando para esta porta nos nós. A porta vem do overlay
-# e precisa bater com /tech-challenge/<env>/app-node-port.
+# NodePort fixo por serviço e ambiente: o NLB interno do infra-k8s tem um
+# listener por serviço/ambiente apontando para esta porta nos nós. A porta vem
+# do overlay e precisa bater com o listener do NLB.
 apiVersion: v1
 kind: Service
 metadata:
-  name: tech-challenge-app
+  name: os-service
 spec:
   type: NodePort
   selector:
-    app: tech-challenge-app
+    app: os-service
   ports:
     - name: http
       port: 80
