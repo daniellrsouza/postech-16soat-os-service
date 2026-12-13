@@ -17,6 +17,7 @@ import com.fiap.tech_challenge_backend.shared.domain.valueobjects.CpfCnpj;
 import com.fiap.tech_challenge_backend.shared.domain.valueobjects.Placa;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,7 @@ public class CriarOrdemServicoClienteService implements CriarOrdemServicoCliente
     private final IdGeneratorService idGeneratorService;
     private final OrdemServicoEnriquecimentoService enriquecimentoService;
     private final TelemetriaAtendimentoPort telemetria;
+    private final SagaOrquestradorService sagaOrquestrador;
 
     public CriarOrdemServicoClienteService(OrdemServicoRepositoryPort ordemServicoRepository,
                                             OsHistoricoStatusRepositoryPort osHistoricoStatusRepository,
@@ -47,7 +49,8 @@ public class CriarOrdemServicoClienteService implements CriarOrdemServicoCliente
                                             VeiculoRepositoryPort veiculoRepository,
                                             IdGeneratorService idGeneratorService,
                                             OrdemServicoEnriquecimentoService enriquecimentoService,
-                                            TelemetriaAtendimentoPort telemetria) {
+                                            TelemetriaAtendimentoPort telemetria,
+                                            SagaOrquestradorService sagaOrquestrador) {
         this.ordemServicoRepository = ordemServicoRepository;
         this.osHistoricoStatusRepository = osHistoricoStatusRepository;
         this.clienteRepository = clienteRepository;
@@ -55,6 +58,7 @@ public class CriarOrdemServicoClienteService implements CriarOrdemServicoCliente
         this.idGeneratorService = idGeneratorService;
         this.enriquecimentoService = enriquecimentoService;
         this.telemetria = telemetria;
+        this.sagaOrquestrador = sagaOrquestrador;
     }
 
     @Override
@@ -117,6 +121,9 @@ public class CriarOrdemServicoClienteService implements CriarOrdemServicoCliente
                 .build());
 
         telemetria.ordemServicoCriada(saved.getId(), Boolean.TRUE.equals(saved.getUrgente()));
+
+        // Fase 4: a abertura da OS inicia a saga (IniciarDiagnostico no execution-service).
+        sagaOrquestrador.iniciar(saved, MDC.get("correlationId"));
 
         return enriquecimentoService.montar(saved);
     }

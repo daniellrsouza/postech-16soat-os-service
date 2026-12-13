@@ -14,6 +14,8 @@ public class AtendimentoApiPaths {
     public static final String ATUALIZAR_OS = "/editar";
     public static final String REMOVER_OS = "/deletar";
     public static final String ALTERAR_STATUS = "/alterar-status";
+    public static final String SAGA = "/saga";
+    public static final String CANCELAR_OS = "/cancelar";
 
     public static final String RELATORIOS_BASE = "/api/os/atendimento/relatorios";
     public static final String RELATORIO_ORDENS = "/ordens-servico";

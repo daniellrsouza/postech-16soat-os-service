@@ -1,6 +1,14 @@
 spring:
   application:
-    name: tech-challenge-backend
+    name: os-service
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+      # Local: LocalStack (docker compose). Na AWS fica vazio e o SDK usa o endpoint padrão.
+      endpoint: ${AWS_ENDPOINT_URL:}
+      sqs:
+        enabled: ${SAGA_SQS_ENABLED:true}
   datasource:
     # Prefer explicit SPRING_DATASOURCE_URL if provided; otherwise fallback to DB_NAME and localhost (port 5433)
     # (used by docker-compose.dev.yml when the PostgreSQL container is exposed on 5433)
@@ -48,3 +56,9 @@ spring:
 app:
   jwt:
     secret: ${JWT_SECRET:uma-chave-local-de-desenvolvimento-com-32-caracteres}
+  saga:
+    # Filas SQS da saga (Fase 4, SAGA_CONTRATOS.md). Nomes vêm do ambiente/ConfigMap.
+    filas:
+      execution-commands: ${SAGA_FILA_EXECUTION_COMMANDS:execution-commands}
+      billing-commands: ${SAGA_FILA_BILLING_COMMANDS:billing-commands}
+      os-saga-events: ${SAGA_FILA_OS_EVENTS:os-saga-events}

@@ -25,4 +25,10 @@ public interface TelemetriaAtendimentoPort {
 
     /** Falha de uma integração externa (ex.: SMTP), sem interromper a operação. */
     void falhaIntegracao(String integracao, String operacao, Throwable erro);
+
+    /** Mensagem da saga enviada ou recebida pelo orquestrador (rastreamento do fluxo distribuído). */
+    void passoSaga(Long ordemServicoId, String sagaId, String tipoMensagem, String direcao);
+
+    /** Saga encerrada por compensação. */
+    void sagaCompensada(Long ordemServicoId, String sagaId, String motivo);
 }

@@ -28,6 +28,8 @@ public class NewRelicTelemetriaAdapter implements TelemetriaAtendimentoPort {
     static final String EVENTO_STATUS_ALTERADO = "OrdemServicoStatusAlterado";
     static final String EVENTO_FALHA_OS = "OrdemServicoFalha";
     static final String EVENTO_FALHA_INTEGRACAO = "IntegracaoFalha";
+    static final String EVENTO_PASSO_SAGA = "SagaPasso";
+    static final String EVENTO_SAGA_COMPENSADA = "SagaCompensada";
 
     private static final Logger log = LoggerFactory.getLogger(NewRelicTelemetriaAdapter.class);
 
@@ -82,6 +84,25 @@ public class NewRelicTelemetriaAdapter implements TelemetriaAtendimentoPort {
         atributos.put("erro", erro.getClass().getSimpleName());
         atributos.put("mensagem", mensagem(erro));
         registrar(EVENTO_FALHA_INTEGRACAO, atributos);
+    }
+
+    @Override
+    public void passoSaga(Long ordemServicoId, String sagaId, String tipoMensagem, String direcao) {
+        Map<String, Object> atributos = base();
+        atributos.put("ordemServicoId", ordemServicoId);
+        atributos.put("sagaId", sagaId);
+        atributos.put("tipoMensagem", tipoMensagem);
+        atributos.put("direcao", direcao);
+        registrar(EVENTO_PASSO_SAGA, atributos);
+    }
+
+    @Override
+    public void sagaCompensada(Long ordemServicoId, String sagaId, String motivo) {
+        Map<String, Object> atributos = base();
+        atributos.put("ordemServicoId", ordemServicoId);
+        atributos.put("sagaId", sagaId);
+        atributos.put("motivo", motivo);
+        registrar(EVENTO_SAGA_COMPENSADA, atributos);
     }
 
     private Map<String, Object> base() {

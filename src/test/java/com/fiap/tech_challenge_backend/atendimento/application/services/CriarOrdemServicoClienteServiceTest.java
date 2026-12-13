@@ -57,6 +57,9 @@ class CriarOrdemServicoClienteServiceTest {
     @Mock
     private TelemetriaAtendimentoPort telemetria;
 
+    @Mock
+    private SagaOrquestradorService sagaOrquestrador;
+
     @InjectMocks
     private CriarOrdemServicoClienteService service;
 
@@ -107,6 +110,7 @@ class CriarOrdemServicoClienteServiceTest {
             verify(ordemServicoRepository, times(1)).salvar(any(OrdemServico.class));
             verify(osHistoricoStatusRepository, times(1)).salvar(any());
             verify(telemetria).ordemServicoCriada(1L, true);
+            verify(sagaOrquestrador).iniciar(any(OrdemServico.class), any());
             verify(telemetria, org.mockito.Mockito.never()).falhaProcessamento(any(), any(), any());
         }
 
@@ -160,6 +164,7 @@ class CriarOrdemServicoClienteServiceTest {
             verify(ordemServicoRepository, org.mockito.Mockito.never()).salvar(any());
             verify(telemetria).falhaProcessamento(eq("abertura"), org.mockito.ArgumentMatchers.isNull(), any(IllegalArgumentException.class));
             verify(telemetria, org.mockito.Mockito.never()).ordemServicoCriada(any(), org.mockito.ArgumentMatchers.anyBoolean());
+            verify(sagaOrquestrador, org.mockito.Mockito.never()).iniciar(any(), any());
         }
 
         @Test

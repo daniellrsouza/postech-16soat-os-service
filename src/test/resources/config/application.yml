@@ -1,0 +1,10 @@
+# Sobrepõe a configuração em todos os testes: sem AWS/SQS real; comandos da saga
+# ficam em memória (PublicadorSagaEmMemoria) para serem verificados pelos testes.
+spring:
+  cloud:
+    aws:
+      sqs:
+        enabled: false
+app:
+  saga:
+    mensageria: memoria

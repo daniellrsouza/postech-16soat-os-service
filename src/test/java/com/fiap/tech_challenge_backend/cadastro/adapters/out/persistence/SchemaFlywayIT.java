@@ -59,13 +59,13 @@ class SchemaFlywayIT {
     private ClienteJpaRepository clienteRepository;
 
     @Test
-    @DisplayName("aplica todas as migrations, até a V21, sem falhas")
+    @DisplayName("aplica todas as migrations, até a V22, sem falhas")
     void aplicaTodasAsMigrations() {
         Integer falhas = jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE NOT success", Integer.class);
         String ultima = jdbc.queryForObject(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1", String.class);
         assertThat(falhas).isZero();
-        assertThat(ultima).isEqualTo("21");
+        assertThat(ultima).isEqualTo("22");
     }
 
     @Nested
@@ -165,6 +165,19 @@ class SchemaFlywayIT {
             assertThatThrownBy(() -> jdbc.update("UPDATE ordens_servico SET status = 'PERDIDA' WHERE id = 20260001"))
                     .isInstanceOf(DataIntegrityViolationException.class)
                     .hasMessageContaining("ck_ordem_servico_status");
+        }
+    }
+
+    @Nested
+    @DisplayName("V22 - saga da OS")
+    class SagaDaOs {
+
+        @Test
+        @DisplayName("recusa etapa desconhecida")
+        void checkEtapa() {
+            assertThatThrownBy(() -> jdbc.update(
+                    "INSERT INTO saga_ordem_servico (id, ordem_servico_id, etapa, status) VALUES (gen_random_uuid(), 20260001, 'X', 'ATIVA')"))
+                    .isInstanceOf(DataIntegrityViolationException.class);
         }
     }
 }
