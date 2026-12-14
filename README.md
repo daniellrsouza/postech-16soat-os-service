@@ -1,8 +1,45 @@
-# Tech Challenge Backend
+# os-service
 
-API REST para gerenciamento de ordens de serviço em oficina mecânica, desenvolvida com Spring Boot 3, PostgreSQL e arquitetura hexagonal.
+Microsserviço de **ordens de serviço** da oficina mecânica (Tech Challenge, Fase 4, pós FIAP
+16SOAT): abertura e acompanhamento da OS, cadastro de clientes e veículos, login de funcionários e
+**orquestração da saga** que coordena o
+[billing-service](https://github.com/daniellrsouza/postech-16soat-billing-service) (orçamento e
+Mercado Pago) e o [execution-service](https://github.com/daniellrsouza/postech-16soat-execution-service)
+(diagnóstico, reparo e estoque). Spring Boot 3, PostgreSQL, SQS e arquitetura hexagonal.
 
-> Visão geral da Fase 3 (arquitetura na nuvem, ambientes, CI/CD, observabilidade e documentação): [README da raiz](../README.md). Este arquivo detalha a execução local.
+## Fase 4 em resumo
+
+| | |
+|---|---|
+| Arquitetura e estratégia da saga | [docs/arquitetura-fase4.md](docs/arquitetura-fase4.md) |
+| Contratos de mensagens e compensações | [docs/saga-contratos.md](docs/saga-contratos.md) |
+| Decisões (ADR-012 a ADR-019) | [docs/adr](docs/adr/README.md) |
+| Manifests Kubernetes | [k8s/](k8s/README.md) |
+| Pipeline | [.github/workflows/pipeline.yml](.github/workflows/pipeline.yml) |
+| BDD do fluxo completo da saga | [saga-ordem-servico.feature](src/test/resources/features/saga/saga-ordem-servico.feature) |
+
+### Cobertura de testes
+
+| Métrica | Valor |
+|---|---|
+| Linhas | **96,0%** (gate de 80% no `mvn verify`) |
+| Branches | 80,5% |
+| Testes | 511 unitários + 52 de integração (PostgreSQL real via Testcontainers), incluindo 6 cenários Cucumber da saga |
+
+### Subir a stack inteira localmente
+
+Com `postech-16soat-billing-service` e `postech-16soat-execution-service` clonados ao lado deste
+repositório:
+
+```bash
+docker compose up --build          # os 3 serviços + PostgreSQL + LocalStack (SQS/SNS/DynamoDB) + MailHog
+JWT_SECRET=... python3 infra/e2e/saga_e2e.py   # roteiro da saga ponta a ponta pela API
+```
+
+Portas: os-service 8080, billing-service 8082, execution-service 8083 (Swagger em
+`/swagger-ui.html` de cada um).
+
+> As seções abaixo vêm da Fase 3 e detalham a execução e os endpoints do os-service.
 
 ## 📋 Visão Geral
 
@@ -219,14 +256,15 @@ Abra no navegador: [http://localhost:8080/swagger-ui.html](http://localhost:8080
 
 ---
 
-## ☁️ Deploy na AWS (Fase 3)
+## ☁️ Deploy na AWS
 
-A infraestrutura saiu deste repositório na Fase 3: rede, EKS e API Gateway estão em
-[postech-16soat-infra-k8s](https://github.com/daniellrsouza/postech-16soat-infra-k8s), e o banco
-RDS em [postech-16soat-infra-db](https://github.com/daniellrsouza/postech-16soat-infra-db).
-A aplicação é publicada pelo pipeline [`.github/workflows/pipeline.yml`](../.github/workflows/pipeline.yml):
-push na `develop` → homolog; push na `main` → prod. Visão geral, URLs dos ambientes e
-documentação de arquitetura: [README da raiz](../README.md).
+Rede, EKS, NLB, API Gateway, filas, tópicos, tabelas DynamoDB e ECR estão em
+[postech-16soat-infra-k8s](https://github.com/daniellrsouza/postech-16soat-infra-k8s); o RDS em
+[postech-16soat-infra-db](https://github.com/daniellrsouza/postech-16soat-infra-db); autenticação
+por CPF e rotas do API Gateway em
+[postech-16soat-lambda](https://github.com/daniellrsouza/postech-16soat-lambda).
+O serviço é publicado pelo pipeline [`.github/workflows/pipeline.yml`](.github/workflows/pipeline.yml):
+push na `develop` → homolog; push na `main` → prod.
 
 ---
 
