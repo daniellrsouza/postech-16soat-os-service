@@ -718,6 +718,8 @@ cadastro depends on config:\
 Class <com.fiap.tech_challenge_backend.cadastro.adapters.in.web.ClienteControllerTest> has annotation member of type <com.fiap.tech_challenge_backend.config.TestSecurityConfig> in (ClienteControllerTest.java:0)\
 Class <com.fiap.tech_challenge_backend.cadastro.adapters.in.web.VeiculoControllerTest> has annotation member of type <com.fiap.tech_challenge_backend.config.TestSecurityConfigWithAuth> in (VeiculoControllerTest.java:0)
 cadastro depends on shared:\
+Class <com.fiap.tech_challenge_backend.cadastro.adapters.in.web.ClienteInternoControllerTest> has annotation member of type <com.fiap.tech_challenge_backend.shared.infrastructure.security.SecurityConfig> in (ClienteInternoControllerTest.java:0)\
+Class <com.fiap.tech_challenge_backend.cadastro.adapters.in.web.ClienteInternoControllerTest> has annotation member of type <com.fiap.tech_challenge_backend.shared.infrastructure.web.GlobalExceptionHandler> in (ClienteInternoControllerTest.java:0)\
 Class <com.fiap.tech_challenge_backend.cadastro.application.exceptions.ClienteJaCadastradoException> extends class <com.fiap.tech_challenge_backend.shared.application.exceptions.ConflictException> in (ClienteJaCadastradoException.java:0)\
 Class <com.fiap.tech_challenge_backend.cadastro.application.exceptions.ClienteNaoEncontradoException> extends class <com.fiap.tech_challenge_backend.shared.application.exceptions.NotFoundException> in (ClienteNaoEncontradoException.java:0)\
 Class <com.fiap.tech_challenge_backend.cadastro.application.exceptions.VeiculoJaCadastradoException> extends class <com.fiap.tech_challenge_backend.shared.application.exceptions.ConflictException> in (VeiculoJaCadastradoException.java:0)\
